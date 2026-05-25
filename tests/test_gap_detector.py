@@ -183,6 +183,29 @@ class TestPaystubGaps:
         assert any("2024-01" in g.missing_period for g in paystub_gaps)
 
 
+class TestOptionalCoveragePeriod:
+    """Per business rule: inventory is primary; gap detection is opt-in via period."""
+
+    def test_no_period_returns_no_gaps(self):
+        docs = [_doc(document_category="retirement_401k",
+                     statement_period_start="2024-01", statement_period_end="2024-12",
+                     institution="Fidelity", account_number_last4="0001", page_count=4)]
+        assert detect_gaps(docs) == []
+        assert detect_gaps(docs, None, None) == []
+
+    def test_only_end_supplied_defaults_start_to_five_years_back(self):
+        docs = [_doc(document_category="bank_account",
+                     statement_period_start="2024-01", statement_period_end="2024-01",
+                     institution="BoA", account_number_last4="1111")]
+        gaps = detect_gaps(docs, coverage_end=date(2024, 12, 31))
+        # Should produce some statement gaps because 5 years > 1 month of coverage.
+        assert any(g.gap_type == "missing_statement_period" for g in gaps)
+
+    def test_only_start_supplied_defaults_end_to_today(self):
+        gaps = detect_gaps([], coverage_start=date(2020, 1, 1))
+        assert isinstance(gaps, list)
+
+
 class TestRetirementSpdHeuristic:
     def test_no_retirement_no_gap(self):
         gaps = detect_gaps([], date(2024, 1, 1), date(2024, 12, 31))

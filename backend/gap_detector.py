@@ -110,8 +110,10 @@ def _severity_for_window(missing: int, total: int) -> str:
     return "low"
 
 
-def _detect_statement_gaps(docs: list[dict[str, Any]], dom: date, dos: date) -> list[Gap]:
-    expected = set(_months_between(dom, dos))
+def _detect_statement_gaps(
+    docs: list[dict[str, Any]], coverage_start: date, coverage_end: date,
+) -> list[Gap]:
+    expected = set(_months_between(coverage_start, coverage_end))
     gaps: list[Gap] = []
     by_account = _group_accounts(docs, STATEMENT_CATEGORIES.keys())
 
@@ -161,9 +163,9 @@ def _next_month(ym: str) -> str:
     return f"{y:04d}-{m:02d}"
 
 
-def _detect_tax_gaps(docs: list[dict[str, Any]], dos: date) -> list[Gap]:
-    """Last 3 tax years through (DOS year - 1) should be present; check schedules."""
-    last_year = dos.year - 1
+def _detect_tax_gaps(docs: list[dict[str, Any]], coverage_end: date) -> list[Gap]:
+    """Last 3 tax years through (coverage_end year - 1) should be present; check schedules."""
+    last_year = coverage_end.year - 1
     expected_years = list(range(last_year - 2, last_year + 1))
 
     federal_by_year: dict[int, dict] = {}
@@ -196,9 +198,9 @@ def _detect_tax_gaps(docs: list[dict[str, Any]], dos: date) -> list[Gap]:
     return gaps
 
 
-def _detect_paystub_gaps(docs: list[dict[str, Any]], dos: date) -> list[Gap]:
-    """Last 12 consecutive months ending in DOS month should be present."""
-    end = date(dos.year, dos.month, 1)
+def _detect_paystub_gaps(docs: list[dict[str, Any]], coverage_end: date) -> list[Gap]:
+    """Last 12 consecutive months ending at coverage_end month should be present."""
+    end = date(coverage_end.year, coverage_end.month, 1)
     start_month = end.month - 11
     start_year = end.year
     while start_month <= 0:
@@ -250,12 +252,28 @@ def _detect_retirement_plan_doc(docs: list[dict[str, Any]]) -> list[Gap]:
 
 def detect_gaps(
     docs: list[dict[str, Any]],
-    date_of_marriage: date,
-    date_of_separation: date,
+    coverage_start: date | None = None,
+    coverage_end: date | None = None,
 ) -> list[Gap]:
+    """Detect gaps in the produced document set.
+
+    coverage_start / coverage_end define the period the Request for Production
+    asked for (commonly 3–5 years, sometimes back to DOM). If neither is
+    supplied, gap detection is skipped and an empty list is returned — the
+    inventory is the primary deliverable; gap detection is a value-add.
+    """
+    if coverage_start is None and coverage_end is None:
+        return []
+    # If only one bound is supplied, infer the other from a sensible default.
+    if coverage_end is None:
+        coverage_end = date.today()
+    if coverage_start is None:
+        # Default to 5 years back from coverage_end.
+        coverage_start = date(coverage_end.year - 5, coverage_end.month, 1)
+
     gaps: list[Gap] = []
-    gaps.extend(_detect_statement_gaps(docs, date_of_marriage, date_of_separation))
-    gaps.extend(_detect_tax_gaps(docs, date_of_separation))
-    gaps.extend(_detect_paystub_gaps(docs, date_of_separation))
+    gaps.extend(_detect_statement_gaps(docs, coverage_start, coverage_end))
+    gaps.extend(_detect_tax_gaps(docs, coverage_end))
+    gaps.extend(_detect_paystub_gaps(docs, coverage_end))
     gaps.extend(_detect_retirement_plan_doc(docs))
     return gaps

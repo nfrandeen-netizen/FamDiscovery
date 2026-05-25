@@ -149,19 +149,34 @@ def _write_matter_info(
         if bates_starts and bates_ends else ""
     )
 
+    discovery_start = production.get("discovery_period_start") or matter.get("date_of_marriage")
+    discovery_end = production.get("discovery_period_end") or matter.get("date_of_separation")
+    discovery_period = (
+        f"{_date_str(discovery_start)} – {_date_str(discovery_end)}"
+        if discovery_start and discovery_end
+        else "Not specified (gap detection skipped)"
+    )
+
     rows = [
         ("Case Number",         matter.get("case_number", "")),
         ("County",              matter.get("county", "")),
-        ("Date of Marriage",    _date_str(matter.get("date_of_marriage"))),
-        ("Date of Separation",  _date_str(matter.get("date_of_separation"))),
         ("Retaining Counsel",   _combine(matter.get("attorney_name"), matter.get("firm_name"))),
         ("Opposing Counsel",    _combine(matter.get("opposing_counsel_name"), matter.get("opposing_counsel_firm"))),
         ("Opposing Counsel Abbr (Bates Prefix)", matter.get("opposing_counsel_abbr", "")),
+    ]
+    # DOM/DOS only when supplied — they're optional context, not required.
+    if matter.get("date_of_marriage"):
+        rows.append(("Date of Marriage", _date_str(matter.get("date_of_marriage"))))
+    if matter.get("date_of_separation"):
+        rows.append(("Date of Separation", _date_str(matter.get("date_of_separation"))))
+
+    rows.extend([
         ("", ""),  # spacer
         ("Producing Party",     production.get("producing_party", "")),
         ("Date Received",       _date_str(production.get("date_received"))),
         ("Date Processed",      _date_str(production.get("date_processed") or date.today())),
         ("Delivery Method",     production.get("delivery_method", "")),
+        ("Discovery Period",    discovery_period),
         ("", ""),
         ("Total Documents",     total_files),
         ("Total Pages",         total_pages),
@@ -169,7 +184,7 @@ def _write_matter_info(
         ("Duplicates Detected", sum(1 for d in docs if d.get("is_duplicate"))),
         ("Docs Needing Review", sum(1 for d in docs if d.get("requires_manual_review"))),
         ("Gaps Identified",     len(gaps)),
-    ]
+    ])
 
     for label, value in rows:
         ws.append([label, value])

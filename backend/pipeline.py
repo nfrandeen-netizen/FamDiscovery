@@ -54,9 +54,8 @@ def run_pipeline(
     _rm_dir(stamped_dir)
 
     log.info("Step 5/5: gap detection and report generation")
-    dom = _to_date(matter["date_of_marriage"])
-    dos = _to_date(matter["date_of_separation"])
-    gaps = gap_detector.detect_gaps(docs, dom, dos)
+    coverage_start, coverage_end = _resolve_discovery_period(matter, production)
+    gaps = gap_detector.detect_gaps(docs, coverage_start, coverage_end)
 
     case_no = matter.get("case_number", "MATTER").replace(" ", "_")
     report_path = out_dir / f"{case_no}_Inventory_Report.pdf"
@@ -106,12 +105,31 @@ def _rm_dir(path: Path) -> None:
     path.rmdir()
 
 
-def _to_date(value: Any) -> date:
+def _to_date(value: Any) -> date | None:
+    if value is None or value == "":
+        return None
     if isinstance(value, date):
         return value
     if isinstance(value, str):
         return date.fromisoformat(value)
     raise TypeError(f"Cannot coerce to date: {value!r}")
+
+
+def _resolve_discovery_period(matter: dict, production: dict) -> tuple[date | None, date | None]:
+    """Determine the coverage period gap detection should run against.
+
+    Priority order, most specific first:
+      1. production['discovery_period_start'] / ['discovery_period_end']  (per-RFP range)
+      2. matter['date_of_marriage'] / matter['date_of_separation']         (full marriage)
+      3. None, None — gap detection is skipped, inventory still produced.
+    """
+    start = _to_date(production.get("discovery_period_start"))
+    end = _to_date(production.get("discovery_period_end"))
+    if start is None:
+        start = _to_date(matter.get("date_of_marriage"))
+    if end is None:
+        end = _to_date(matter.get("date_of_separation"))
+    return start, end
 
 
 def _serializable(d: dict[str, Any]) -> dict[str, Any]:
@@ -134,7 +152,8 @@ def _demo_run() -> None:
         "opposing_counsel_name": "Jane Smith, Esq.",
         "opposing_counsel_firm": "Smith & Associates LLP",
         "opposing_counsel_abbr": "SA",
-        "date_of_marriage": "2024-01-15",
+        # DOM/DOS are optional — included here for demo but the system works without them.
+        "date_of_marriage": None,
         "date_of_separation": "2026-05-01",
     }
     production = {
@@ -143,6 +162,9 @@ def _demo_run() -> None:
         "date_processed": date.today().isoformat(),
         "date_delivered": date.today().isoformat(),
         "delivery_method": "Secure download link",
+        # The actual date range the Request for Production asked for.
+        "discovery_period_start": "2021-01-01",
+        "discovery_period_end":   "2026-05-01",
     }
 
     summary = run_pipeline(

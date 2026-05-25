@@ -115,36 +115,36 @@ def _styles():
     base = getSampleStyleSheet()
     return {
         "title": ParagraphStyle("title", parent=base["Title"],
-                                fontName="Helvetica-Bold", fontSize=22,
-                                textColor=NAVY, leading=26, alignment=1),
+                                fontName="Helvetica-Bold", fontSize=24,
+                                textColor=NAVY, leading=28, alignment=1),
         "subtitle": ParagraphStyle("subtitle", parent=base["Normal"],
                                    fontName="Helvetica", fontSize=12,
-                                   textColor=NAVY, leading=15, alignment=1, spaceAfter=18),
+                                   textColor=NAVY, leading=16, alignment=1, spaceAfter=22),
         "h1": ParagraphStyle("h1", parent=base["Heading1"],
-                             fontName="Helvetica-Bold", fontSize=14,
+                             fontName="Helvetica-Bold", fontSize=15,
                              textColor=colors.white, backColor=NAVY,
-                             leading=18, leftIndent=6, spaceBefore=16, spaceAfter=8,
-                             borderPadding=6),
+                             leading=20, leftIndent=8, spaceBefore=18, spaceAfter=10,
+                             borderPadding=8),
         "h2": ParagraphStyle("h2", parent=base["Heading2"],
                              fontName="Helvetica-Bold", fontSize=12,
-                             textColor=NAVY, leading=15, spaceBefore=8, spaceAfter=4),
+                             textColor=NAVY, leading=16, spaceBefore=10, spaceAfter=6),
         "body": ParagraphStyle("body", parent=base["BodyText"],
-                               fontName="Helvetica", fontSize=10, leading=13),
+                               fontName="Helvetica", fontSize=11, leading=15),
         "small": ParagraphStyle("small", parent=base["BodyText"],
-                                fontName="Helvetica", fontSize=8, leading=10,
+                                fontName="Helvetica", fontSize=9, leading=12,
                                 textColor=colors.HexColor("#555555")),
         "cell": ParagraphStyle("cell", parent=base["BodyText"],
-                               fontName="Helvetica", fontSize=9, leading=11),
+                               fontName="Helvetica", fontSize=10, leading=13),
         "cell_bold": ParagraphStyle("cellb", parent=base["BodyText"],
-                                    fontName="Helvetica-Bold", fontSize=9, leading=11),
+                                    fontName="Helvetica-Bold", fontSize=10, leading=13),
         "red": ParagraphStyle("red", parent=base["BodyText"],
-                              fontName="Helvetica-Bold", fontSize=9, leading=11,
+                              fontName="Helvetica-Bold", fontSize=10, leading=13,
                               textColor=RED),
         "green": ParagraphStyle("green", parent=base["BodyText"],
-                                fontName="Helvetica-Bold", fontSize=9, leading=11,
+                                fontName="Helvetica-Bold", fontSize=10, leading=13,
                                 textColor=GREEN),
         "footer": ParagraphStyle("footer", parent=base["Normal"],
-                                 fontName="Helvetica", fontSize=8,
+                                 fontName="Helvetica", fontSize=9,
                                  textColor=colors.grey, alignment=1),
     }
 
@@ -179,38 +179,54 @@ def _cover_page(matter: dict, production: dict, docs: list[dict], gaps: list[Gap
         if firsts and lasts:
             bates_range = f"{min(firsts)} – {max(lasts)}"
 
+    matter_rows = [
+        ("Case Number:",          matter.get("case_number", "")),
+        ("County:",               matter.get("county", "")),
+        ("Retaining Counsel:",    _combine(matter.get("attorney_name"), matter.get("firm_name"))),
+        ("Opposing Counsel:",     _combine(matter.get("opposing_counsel_name"),
+                                           matter.get("opposing_counsel_firm"))),
+    ]
+    # DOM/DOS are optional context — only show when explicitly provided.
+    if matter.get("date_of_marriage"):
+        matter_rows.append(("Date of Marriage:", _date_str(matter.get("date_of_marriage"))))
+    if matter.get("date_of_separation"):
+        matter_rows.append(("Date of Separation:", _date_str(matter.get("date_of_separation"))))
+
+    discovery_start = production.get("discovery_period_start") or matter.get("date_of_marriage")
+    discovery_end = production.get("discovery_period_end") or matter.get("date_of_separation")
+    discovery_period = (
+        f"{_date_str(discovery_start)} – {_date_str(discovery_end)}"
+        if discovery_start and discovery_end
+        else "Not specified (gap detection skipped)"
+    )
+
+    production_rows = [
+        ("Producing Party:",     production.get("producing_party", "")),
+        ("Date Received:",       _date_str(production.get("date_received"))),
+        ("Date Processed:",      _date_str(production.get("date_processed") or date.today())),
+        ("Discovery Period:",    discovery_period),
+        ("Total Documents:",     str(total_files)),
+        ("Total Pages:",         str(total_pages)),
+        ("Bates Range:",         bates_range),
+        ("Gaps Identified:",     str(len(gaps))),
+    ]
+
     items = [
         Spacer(1, 0.6 * inch),
         Paragraph("DOCUMENT INVENTORY REPORT", s["title"]),
         Paragraph("Prepared by FamDiscovery — Document Inventory Specialists", s["subtitle"]),
         Spacer(1, 0.2 * inch),
         Paragraph("Matter Information", s["h1"]),
-        _kv_table([
-            ("Case Number:",          matter.get("case_number", "")),
-            ("County:",               matter.get("county", "")),
-            ("Date of Marriage:",     _date_str(matter.get("date_of_marriage"))),
-            ("Date of Separation:",   _date_str(matter.get("date_of_separation"))),
-            ("Retaining Counsel:",    _combine(matter.get("attorney_name"), matter.get("firm_name"))),
-            ("Opposing Counsel:",     _combine(matter.get("opposing_counsel_name"),
-                                               matter.get("opposing_counsel_firm"))),
-        ], s),
+        _kv_table(matter_rows, s),
         Spacer(1, 0.2 * inch),
         Paragraph("Production Details", s["h1"]),
-        _kv_table([
-            ("Producing Party:",     production.get("producing_party", "")),
-            ("Date Received:",       _date_str(production.get("date_received"))),
-            ("Date Processed:",      _date_str(production.get("date_processed") or date.today())),
-            ("Total Documents:",     str(total_files)),
-            ("Total Pages:",         str(total_pages)),
-            ("Bates Range:",         bates_range),
-            ("Gaps Identified:",     str(len(gaps))),
-        ], s),
+        _kv_table(production_rows, s),
         Spacer(1, 0.4 * inch),
         Paragraph(
             "This report inventories the documents received in the production above. "
-            "It identifies what was produced and flags categories where expected documents "
-            "appear to be missing based on the date of marriage and date of separation. "
-            "FamDiscovery is a document inventory service. This report is not legal advice.",
+            "Where a Discovery Period is provided, it also flags categories with apparent "
+            "gaps in coverage. FamDiscovery is a document inventory service. This report "
+            "is not legal advice.",
             s["small"]
         ),
         PageBreak(),
@@ -270,16 +286,25 @@ def _category_section(category: str, docs: list[dict], gaps_in_section: list[Gap
     t = Table(data, colWidths=[
         1.0 * inch, 1.2 * inch, 1.3 * inch, 1.3 * inch, 0.5 * inch, 1.3 * inch, 0.4 * inch
     ], repeatRows=1)
+    # Zebra striping: alternate white / very-light-grey rows so the eye tracks across columns.
+    zebra = colors.HexColor("#F7F9FC")
+    zebra_cmds = []
+    for r in range(1, len(data)):
+        if r % 2 == 1:
+            zebra_cmds.append(("BACKGROUND", (0, r), (-1, r), zebra))
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), NAVY),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("BOX", (0, 0), (-1, -1), 0.5, BORDER),
+        ("LINEBELOW", (0, 0), (-1, 0), 1, NAVY),
         ("INNERGRID", (0, 0), (-1, -1), 0.25, BORDER),
-        ("LEFTPADDING", (0, 0), (-1, -1), 4),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-        ("TOPPADDING", (0, 0), (-1, -1), 3),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+        ("LEFTPADDING", (0, 0), (-1, -1), 6),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        *zebra_cmds,
+        # Amber rows (duplicate / review) override zebra so they stay visible.
         *style_cmds,
     ]))
     items.append(t)
