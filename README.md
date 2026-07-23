@@ -1,69 +1,152 @@
 # FamDiscovery
 
-California family law third-party document inventory service.
+**Automated document-inventory service for California family law discovery.**
 
-Law firms send a ZIP of 50–300+ PDFs from a discovery production; FamDiscovery uses Claude
-to classify each document, assigns Bates numbers, organizes the files, detects gaps in the
-production, and returns a professional inventory report.
+When a law firm receives the other side's financial disclosures in a divorce, a
+paralegal opens a ZIP of 50–300+ unlabeled PDFs — bank statements, pay stubs,
+brokerage and retirement statements, tax returns, 1099s, mortgage statements —
+and has to turn that pile into something a case team can actually use. That
+means: identify what each document is, Bates-number every page, rename and
+organize the files, figure out *what's missing* from the production, and write
+it all up in a report. By hand, on a large production, that's a day or more of
+tedious, error-prone work.
 
-This is a document-inventory tool. **It does not prepare legal documents or give legal
-advice.**
+**FamDiscovery does it in under a minute** and produces a professional inventory
+report, an Excel index, and a Bates-stamped, neatly foldered document set —
+plus a gap analysis that tells the attorney exactly which statements to demand
+in a meet-and-confer.
 
-## Project status
+> This is a document-inventory tool. **It does not prepare legal documents or
+> give legal advice.**
 
-Phase 1 in progress. Currently built:
+---
 
-- [x] Project skeleton (`backend/`, `frontend/`, `tests/`)
-- [x] `backend/config.py` — env-backed settings loader
-- [x] `backend/extractor.py` — Claude Haiku 4.5 classifier with chunking, retry, parallel batches
-- [x] `tests/test_extractor.py` — unit tests + live integration test
-- [ ] `backend/bates.py`
-- [ ] `backend/organizer.py`
-- [ ] `backend/gap_detector.py`
-- [ ] `backend/report_generator.py`
-- [ ] `backend/models.py`
-- [ ] `backend/main.py` (FastAPI)
-- [ ] Frontend (React)
+## See the output first
 
-## Local setup
+You don't have to run anything — a real deliverable bundle is checked into
+[`sample_output/`](sample_output/):
 
-Requirements: Python 3.11+ (3.14 also works), an Anthropic API key from
+- **[`DEMO-2026-001_Inventory_Report.pdf`](sample_output/DEMO-2026-001_Inventory_Report.pdf)** — the client-facing report
+- **[`DEMO-2026-001_Inventory.xlsx`](sample_output/DEMO-2026-001_Inventory.xlsx)** — the filterable index
+- **[`organized_bundle_sample/`](sample_output/organized_bundle_sample/)** — Bates-stamped, renamed PDFs sorted into category folders
+
+## Run it yourself — no API key needed
+
+```bash
+pip install -r requirements.txt
+python -m scripts.run_demo
+```
+
+That generates a synthetic 50-document production (fictional financial PDFs) and
+runs the **entire real pipeline** against it, writing a fresh bundle to
+`output/`. It needs no network access and no Anthropic key — see
+[How the demo works](#how-the-demo-works-and-why-its-honest) below.
+
+```
+python -m scripts.run_demo --preset 100   # a bigger production
+python -m scripts.run_demo --preset 300   # a large one
+```
+
+---
+
+## What it does, step by step
+
+| Stage | Module | What happens |
+|-------|--------|--------------|
+| 1. Classify | `backend/extractor.py` | Each PDF is sent to **Claude Haiku 4.5**, which identifies the document type and pulls structured metadata (institution, account last-4, statement period, tax year, schedules…). Large files are chunked; calls run in parallel with retry/back-off. |
+| 2. Bates-number | `backend/bates.py` | Every page gets a sequential Bates number (e.g. `LP00042`) stamped in the corner, using the opposing firm's prefix. |
+| 3. Deduplicate | `backend/organizer.py` | Byte-for-byte re-productions of the same statement are detected and set aside so the index isn't padded with copies. |
+| 4. Organize | `backend/organizer.py` | Files are renamed to a consistent `Institution_Type_Acct_Period_Bates.pdf` convention and sorted into category folders (Bank_Accounts, Retirement, Tax_Returns…). |
+| 5. Detect gaps | `backend/gap_detector.py` | The produced documents are compared against the discovery period the RFP asked for. Missing monthly statements, missing tax years and schedules, thin pay-stub coverage, and un-produced retirement plan documents are all flagged by severity. |
+| 6. Report | `backend/report_generator.py`, `backend/excel_exporter.py` | A polished PDF report, an Excel index, and a machine-readable `manifest.json` are written out. |
+
+`backend/pipeline.py` orchestrates the whole run.
+
+### The gap analysis is the point
+
+Anyone can list the documents that *are* in a production. The value to a case
+team is knowing what *isn't*. If the request was for five years of statements on
+a Wells Fargo checking account but only nine months came back, that's a hole in
+the disclosure — and FamDiscovery names it precisely:
+
+> **Bank statements — First Meridian Bank …2459** — missing `2024-01 through 2024-06` — **HIGH**
+
+That's a ready-made meet-and-confer list.
+
+---
+
+## How the demo works (and why it's honest)
+
+The classification step normally calls Claude, which needs an API key and
+network access — awkward for anyone who just wants to see the tool run. So the
+project ships two classifiers behind **one interface**:
+
+- **`backend/extractor.py`** — the real one. Sends PDFs to Claude Haiku 4.5.
+- **`backend/demo_extractor.py`** — the offline one. The synthetic generator
+  (`scripts/generate_test_docs.py`) stamps a ground-truth label into each PDF's
+  metadata; the demo extractor reads it back.
+
+Both return the **exact same record schema**, so the pipeline can't tell them
+apart. When you run the demo, stages 2–6 — Bates numbering, dedup, organizing,
+gap detection, and reporting — are all the *real production code*; the only
+thing swapped out is the model call. A real client PDF never carries the
+embedded label, so if the offline extractor ever sees one it flags it for
+manual review instead of guessing.
+
+```python
+# pipeline.py accepts the classifier as a parameter
+run_pipeline(..., extract_fn=demo_extractor.extract_documents)  # offline demo
+run_pipeline(...)                                               # live: Claude Haiku
+```
+
+## Running against real documents
+
+```bash
+cp .env.example .env          # then paste your Anthropic API key into .env
+# drop real (or your own personal) PDFs into samples/ — never real client data
+python -m backend.pipeline    # runs the live pipeline on samples/
+```
+
+Requirements: Python 3.11+, an Anthropic API key from
 [console.anthropic.com](https://console.anthropic.com/settings/keys).
 
-```powershell
-# from the project root
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+## Tests
 
-# Configure your API key
-copy .env.example .env
-# Open .env in a text editor and paste your real key after ANTHROPIC_API_KEY=
+Over 100 unit tests cover Bates numbering, organizing, dedup, gap detection,
+and the offline ground-truth round trip. No API key or network required:
+
+```bash
+pytest -k "not live"
 ```
 
-## Running the extractor tests
+A `live` integration test that hits the real Claude API is included but
+deselected by default.
 
-Unit tests (no API key or network needed):
+## Project layout
 
-```powershell
-pytest tests/ -v -k "not live"
+```
+backend/
+  config.py            env-backed settings
+  extractor.py         live classifier (Claude Haiku 4.5)
+  demo_extractor.py    offline classifier (reads embedded ground truth)
+  bates.py             Bates numbering + page stamping
+  organizer.py         dedup, renaming, foldering
+  gap_detector.py      production gap analysis
+  report_generator.py  PDF inventory report
+  excel_exporter.py    Excel index
+  pipeline.py          end-to-end orchestration
+scripts/
+  generate_test_docs.py  synthetic financial-PDF generator (with embedded truth)
+  run_demo.py            one-command, no-API-key demo
+tests/                 unit + integration tests
+sample_output/         a checked-in example deliverable bundle
 ```
 
-Live integration test against real PDFs:
+## Security & data handling
 
-1. Drop one or more PDFs into `samples/` (bank statements, pay stubs, tax returns).
-   Use your own personal docs or publicly-available specimens — **never real client data.**
-2. Run:
-
-```powershell
-pytest tests/test_extractor.py::test_live_extraction_against_samples -v -s
-```
-
-The `-s` flag lets you see the printed JSON output for each document.
-
-## Security
-
-- `.env` is gitignored — never commit your API key.
-- Client documents must never be logged or stored permanently. The S3 lifecycle policy
-  (added in a later phase) auto-deletes uploads after 7 days.
-- `samples/` is gitignored. Keep test PDFs local only.
+- `.env` is gitignored — API keys never get committed.
+- `samples/` and `output/` are gitignored — client documents stay local and are
+  never checked in. (`sample_output/` holds only synthetic, fictional demo data.)
+- Client documents are never logged. In a deployed version, uploads live behind
+  an S3 lifecycle policy that auto-deletes them after 7 days.
+- Every document in this repo's demos is randomly generated and fictional.

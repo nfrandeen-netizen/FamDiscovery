@@ -13,3 +13,9 @@ node_modules/
 dist/
 build/
 .claude/
+
+# Exception: the committed demo deliverables in sample_output/ are the one
+# place PDFs/XLSX are intentionally tracked, so reviewers can see the output
+# without running anything. Regenerate with `python -m scripts.run_demo`.
+!sample_output/
+!sample_output/**

@@ -1,0 +1,395 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 1
+/Kids [ 4 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+4 0 obj
+<<
+/Contents 5 0 R
+/MediaBox [ 0 0 612 792 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 7 0 R
+/F2 8 0 R
+/F2-0 9 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+5 0 obj
+<<
+/Length 3528
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 54 686 cm
+q
+.101961 .321569 .462745 rg
+n 0 64 504 -64 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 36 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 4 Tm /F2 16 Tf 20 TL (Bay Crest Mortgage Co.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 298 36 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2 Tm /F1 10 Tf 12 TL (Mortgage Statement) Tj T* ET
+Q
+Q
+BT 1 0 0 1 10 10 Tm  T* ET
+q
+1 0 0 1 298 8 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Mortgage Statement) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.952941 .611765 .070588 RG
+3 w
+n 0 0 m 504 0 l S
+Q
+Q
+Q
+q
+1 0 0 1 42 672 cm
+Q
+q
+1 0 0 1 46.8 624 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 6 3 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 6 30 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F2 8 Tf 10 TL (Statement Period:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 106.8 30 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (07/01/2024 to 07/31/2024) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 16 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F2 8 Tf 10 TL (Loan Number:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 106.8 16 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (****0756) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 2 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F2 8 Tf 10 TL (Property Type:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 106.8 2 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Primary Residence) Tj T* ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 258 3 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 6 26 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F2 8 Tf 10 TL (Borrower:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 106.8 26 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Allison Hill) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 12 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F2 8 Tf 10 TL (Property Address:) Tj T* ET
+Q
+Q
+q
+1 0 0 1 106.8 2 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 12 Tm /F1 8 Tf 10 TL -0.1 Tw (600 Jeffery Parkways, New Jamesside,) Tj T* 0 Tw (CA 55488) Tj T* ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 42 610 cm
+Q
+q
+1 0 0 1 86.4 498 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 6 99 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F2 8 Tf 10 TL (Outstanding Principal) Tj T* ET
+Q
+Q
+q
+1 0 0 1 330 99 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL ($512,676.49) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 83 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Interest Rate) Tj T* ET
+Q
+Q
+q
+1 0 0 1 330 83 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (6.625%) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 67 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Monthly Payment) Tj T* ET
+Q
+Q
+q
+1 0 0 1 330 67 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL ($4,381.40) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 51 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Principal) Tj T* ET
+Q
+Q
+q
+1 0 0 1 330 51 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL ($1,561.68) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 35 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Interest) Tj T* ET
+Q
+Q
+q
+1 0 0 1 330 35 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL ($2,819.72) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 19 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Escrow \(Tax/Insurance\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 330 19 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL ($876.28) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 3 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F2 8 Tf 10 TL (Next Payment Due) Tj T* ET
+Q
+Q
+q
+1 0 0 1 330 3 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F2 8 Tf 10 TL (08/30/2024) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.533333 .533333 .533333 RG
+.5 w
+n 0 112 m 439.2 112 l S
+n 0 0 m 439.2 0 l S
+n 0 0 m 0 112 l S
+n 439.2 0 m 439.2 112 l S
+.8 .8 .8 RG
+.25 w
+n 0 96 m 439.2 96 l S
+n 0 80 m 439.2 80 l S
+n 0 64 m 439.2 64 l S
+n 0 48 m 439.2 48 l S
+n 0 32 m 439.2 32 l S
+n 0 16 m 439.2 16 l S
+n 324 0 m 324 112 l S
+Q
+Q
+Q
+ 
+
+Q
+q
+0.0 0.0 612 792 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+BT
+/F2-0 10 Tf
+12 TL
+ET
+BT
+1 0 0 1 542.62 28.8 Tm
+(LP00060) Tj
+T*
+ET
+Q
+
+endstream
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+8 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+9 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000054 00000 n 
+0000000113 00000 n 
+0000000162 00000 n 
+0000000407 00000 n 
+0000003987 00000 n 
+0000004094 00000 n 
+0000004201 00000 n 
+0000004313 00000 n 
+trailer
+<<
+/Size 10
+/Root 3 0 R
+/Info 1 0 R
+>>
+startxref
+4425
+%%EOF
