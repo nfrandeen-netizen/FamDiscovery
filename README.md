@@ -21,6 +21,28 @@ in a meet-and-confer.
 
 ---
 
+## Why I built this
+
+I started FamDiscovery in **May 2026** after looking closely at how much manual
+effort goes into processing a third-party financial-document production in a
+family law matter — sorting, labeling, Bates-stamping, and gap-checking a few
+hundred PDFs by hand. It's slow, exacting work, and exactly the kind of
+structured, repetitive task that today's AI is good enough to take on.
+
+I wanted to see how far I could automate it end-to-end, so a paralegal's time
+and judgment go to the parts that actually need a person — reviewing the
+substance and deciding what to demand next — instead of the mechanical sorting.
+The core build (classifier, Bates numbering, organizing, gap detection, and
+reporting) came together that month; I've since expanded it into a fully
+runnable, no-API-key demo so anyone can see it work.
+
+The design goal throughout: **let AI do the tedious first pass, and make its
+work checkable.** Every document the model is unsure about is flagged for
+manual review rather than quietly guessed, and the whole run is backed by a
+machine-readable manifest — so a human always stays in the loop.
+
+---
+
 ## See the output first
 
 You don't have to run anything — a real deliverable bundle is checked into
