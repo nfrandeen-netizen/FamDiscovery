@@ -166,9 +166,27 @@ sample_output/         a checked-in example deliverable bundle
 
 ## Security & data handling
 
+Third-party financial disclosures are some of the most sensitive material a
+firm handles, so confidentiality is a first-class design goal — not an
+afterthought.
+
+**Zero Data Retention by design**
+
+- **No client document is retained after processing.** With zero-retention mode
+  on (`PURGE_SOURCES_AFTER_RUN=1`, or `run_pipeline(..., purge_sources=True)`),
+  the source PDFs are deleted as soon as the deliverable bundle is produced. The
+  service keeps the inventory report the firm asked for — not the underlying
+  documents.
+- **Client document contents are never logged.** The pipeline logs filenames and
+  counts for progress, never the text inside a document.
+- **No training on client data.** The classifier uses Claude via the Anthropic
+  API, which does not train models on data submitted through it. For production
+  use, the model calls are designed to run under an Anthropic **Zero Data
+  Retention agreement**, so document contents sent for classification are not
+  retained provider-side beyond the request. (ZDR is an account-level
+  arrangement a firm sets up with Anthropic; confirm current terms and
+  eligibility with them.)
 - `.env` is gitignored — API keys never get committed.
 - `samples/` and `output/` are gitignored — client documents stay local and are
   never checked in. (`sample_output/` holds only synthetic, fictional demo data.)
-- Client documents are never logged. In a deployed version, uploads live behind
-  an S3 lifecycle policy that auto-deletes them after 7 days.
 - Every document in this repo's demos is randomly generated and fictional.

@@ -11,7 +11,7 @@ from pathlib import Path
 
 from pypdf import PdfWriter
 
-from backend import demo_extractor, extractor
+from backend import demo_extractor, extractor, pipeline
 from scripts.generate_test_docs import (
     BANKS,
     EMPLOYERS,
@@ -112,3 +112,56 @@ class TestBatchOrderPreserved:
         recs = demo_extractor.extract_documents(paths)
         assert [r["account_holder"] for r in recs] == ["A Person", "B Person", "C Person"]
         assert [r["source_filename"] for r in recs] == [p.name for p in paths]
+
+
+class TestZeroRetention:
+    """The offline pipeline runs end to end and honors purge_sources."""
+
+    def _matter_production(self):
+        matter = {"case_number": "TEST-1", "opposing_counsel_abbr": "TT"}
+        production = {"discovery_period_start": "2025-01-01", "discovery_period_end": "2025-03-31"}
+        return matter, production
+
+    def _seed(self, samples: Path):
+        samples.mkdir()
+        for i in range(2):
+            gen_bank_statement(
+                BANKS[0], "Jane Q. Sample", "1 Main St", date(2025, 3, 1),
+                date(2025, 3, 31), f"555500{i}0", 1000.0, samples / f"stmt_{i}.pdf",
+            )
+
+    def test_purge_sources_deletes_inputs_but_keeps_report(self, tmp_path: Path):
+        samples = tmp_path / "samples"
+        self._seed(samples)
+        matter, production = self._matter_production()
+
+        summary = pipeline.run_pipeline(
+            samples_dir=samples,
+            out_dir=tmp_path / "out",
+            matter=matter,
+            production=production,
+            bates_prefix="TT",
+            extract_fn=demo_extractor.extract_documents,
+            purge_sources=True,
+        )
+
+        # Sources are gone; the deliverable bundle remains.
+        assert list(samples.glob("*.pdf")) == []
+        assert Path(summary["report_path"]).exists()
+        assert Path(summary["manifest_path"]).exists()
+
+    def test_sources_kept_by_default(self, tmp_path: Path):
+        samples = tmp_path / "samples"
+        self._seed(samples)
+        matter, production = self._matter_production()
+
+        pipeline.run_pipeline(
+            samples_dir=samples,
+            out_dir=tmp_path / "out",
+            matter=matter,
+            production=production,
+            bates_prefix="TT",
+            extract_fn=demo_extractor.extract_documents,
+        )
+
+        assert len(list(samples.glob("*.pdf"))) == 2

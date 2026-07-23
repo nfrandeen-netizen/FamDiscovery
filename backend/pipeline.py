@@ -30,6 +30,7 @@ def run_pipeline(
     bates_prefix: str,
     bates_start: int = 1,
     extract_fn: ExtractFn | None = None,
+    purge_sources: bool = False,
 ) -> dict[str, Any]:
     """Run the full inventory pipeline. Returns a summary dict.
 
@@ -37,6 +38,11 @@ def run_pipeline(
     extractor (`extractor.extract_documents`, needs an API key). The offline
     demo passes `demo_extractor.extract_documents` instead, so the whole
     pipeline runs with no network access.
+
+    `purge_sources` (zero-retention mode): when True, the original source PDFs
+    are deleted from `samples_dir` after the deliverable bundle is written, so
+    no client documents are retained once processing succeeds. Off by default
+    so the caller keeps their inputs unless they opt in.
     """
     out_dir = Path(out_dir)
     samples_dir = Path(samples_dir)
@@ -94,6 +100,18 @@ def run_pipeline(
     }
     manifest_path = out_dir / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
+
+    purged = 0
+    if purge_sources:
+        # Zero-retention mode: the deliverable is written, so the source client
+        # documents are no longer needed — delete them. Only runs on success.
+        for pdf in pdfs:
+            try:
+                pdf.unlink()
+                purged += 1
+            except OSError:
+                log.warning("could not purge source file %s", pdf.name)
+        log.info("Zero-retention: purged %d source document(s) from %s", purged, samples_dir)
 
     log.info("Done. Bundle written to %s", out_dir)
     return {

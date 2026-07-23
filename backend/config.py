@@ -21,6 +21,9 @@ class Settings:
     api_max_retries: int
     api_initial_backoff_seconds: float
     samples_dir: Path
+    # Zero-retention mode: delete source client documents once the deliverable
+    # is produced. Off by default; set PURGE_SOURCES_AFTER_RUN=1 to enable.
+    purge_sources_after_run: bool = False
 
     @classmethod
     def load(cls) -> "Settings":
@@ -38,4 +41,5 @@ class Settings:
             api_max_retries=int(os.getenv("API_MAX_RETRIES", "3")),
             api_initial_backoff_seconds=float(os.getenv("API_INITIAL_BACKOFF_SECONDS", "2.0")),
             samples_dir=PROJECT_ROOT / "samples",
+            purge_sources_after_run=os.getenv("PURGE_SOURCES_AFTER_RUN", "").strip() in {"1", "true", "True"},
         )
