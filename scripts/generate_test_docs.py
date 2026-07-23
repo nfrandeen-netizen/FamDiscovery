@@ -1070,9 +1070,18 @@ class Persona:
     accounts: dict[str, str]  # purpose -> account number
 
 
-def _build_persona(faker: Faker) -> Persona:
-    name = faker.name()
-    spouse = faker.name() if random.random() < 0.7 else None
+def _build_persona(
+    faker: Faker,
+    holder_name: str | None = None,
+    spouse_name: str | None = None,
+) -> Persona:
+    # Explicit names let callers pin an obviously-fictional persona (used by the
+    # demo); otherwise fall back to random Faker names.
+    name = holder_name or faker.name()
+    if spouse_name is not None:
+        spouse = spouse_name
+    else:
+        spouse = faker.name() if random.random() < 0.7 else None
     address = f"{faker.street_address()}, {faker.city()}, CA {faker.postcode()}"
     return Persona(
         name=name,
@@ -1103,13 +1112,15 @@ def generate_set(
     mortgage: int,
     tax_returns: int,
     seed: int | None = None,
+    holder_name: str | None = None,
+    spouse_name: str | None = None,
 ) -> dict:
     if seed is not None:
         random.seed(seed)
         Faker.seed(seed)
 
     faker = _fake()
-    persona = _build_persona(faker)
+    persona = _build_persona(faker, holder_name=holder_name, spouse_name=spouse_name)
 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

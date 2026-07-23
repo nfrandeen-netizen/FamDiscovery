@@ -75,7 +75,13 @@ def main() -> None:
     samples_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"\n[1/2] Generating a synthetic {args.preset}-document production -> {samples_dir}")
-    result = generate_set(out_dir=samples_dir, seed=args.seed, **PRESETS[args.preset])
+    result = generate_set(
+        out_dir=samples_dir,
+        seed=args.seed,
+        holder_name="Jane Q. Sample",
+        spouse_name="John Q. Sample",
+        **PRESETS[args.preset],
+    )
     total = sum(result["counts"].values())
     print(f"      Generated {total} fictional PDFs (each carries an embedded ground-truth label).")
 
