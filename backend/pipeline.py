@@ -12,11 +12,14 @@ import logging
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from . import bates, excel_exporter, extractor, gap_detector, organizer, report_generator
 
 log = logging.getLogger(__name__)
+
+# A classifier: takes an iterable of PDF paths, returns one record per document.
+ExtractFn = Callable[[list[Path]], list[dict[str, Any]]]
 
 
 def run_pipeline(
@@ -26,17 +29,25 @@ def run_pipeline(
     production: dict[str, Any],
     bates_prefix: str,
     bates_start: int = 1,
+    extract_fn: ExtractFn | None = None,
 ) -> dict[str, Any]:
-    """Run the full inventory pipeline. Returns a summary dict."""
+    """Run the full inventory pipeline. Returns a summary dict.
+
+    `extract_fn` is the classification step. It defaults to the live Claude
+    extractor (`extractor.extract_documents`, needs an API key). The offline
+    demo passes `demo_extractor.extract_documents` instead, so the whole
+    pipeline runs with no network access.
+    """
     out_dir = Path(out_dir)
     samples_dir = Path(samples_dir)
+    extract_fn = extract_fn or extractor.extract_documents
 
     pdfs = sorted(samples_dir.glob("*.pdf"))
     if not pdfs:
         raise FileNotFoundError(f"No PDFs found in {samples_dir}")
 
     log.info("Step 1/5: extracting %d documents", len(pdfs))
-    docs = extractor.extract_documents(pdfs)
+    docs = extract_fn(pdfs)
     for d in docs:
         organizer.normalize_doc(d)
 

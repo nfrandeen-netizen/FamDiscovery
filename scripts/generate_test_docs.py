@@ -27,12 +27,14 @@ which produces a balanced 300-document set covering all categories.
 from __future__ import annotations
 
 import argparse
+import json
 import random
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
 
 from faker import Faker
+from pypdf import PdfReader, PdfWriter
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -196,7 +198,46 @@ def _kv_table(rows: list[tuple[str, str]], s: dict, width=3.5*inch) -> Table:
     return t
 
 
-def _save(out_path: Path, story: list, inst: Institution | None = None) -> None:
+# Custom PDF metadata key that carries the generator's ground-truth
+# classification. The offline demo extractor reads this back so the full
+# pipeline can run without a live Claude API call. Real client PDFs never
+# have it, so its absence is how demo_extractor tells synthetic from real.
+TRUTH_METADATA_KEY = "/FamDiscoveryTruth"
+
+# Every field the live extractor emits, so embedded truth is schema-identical
+# to a Claude classification. Downstream code can't tell the two apart.
+_TRUTH_DEFAULTS: dict = {
+    "document_category": "other",
+    "institution": None,
+    "account_number_last4": None,
+    "account_holder": None,
+    "statement_period_start": None,
+    "statement_period_end": None,
+    "tax_year": None,
+    "schedules_present": [],
+    "account_opened_date": None,
+    "check_number": None,
+    "pay_type": None,
+    "gross_amount": None,
+    "confidence": "high",
+    "requires_manual_review": False,
+    "review_reason": None,
+}
+
+
+def _truth(**overrides) -> dict:
+    """Build a ground-truth classification dict in the live extractor's schema."""
+    record = dict(_TRUTH_DEFAULTS)
+    record.update(overrides)
+    return record
+
+
+def _save(
+    out_path: Path,
+    story: list,
+    inst: Institution | None = None,
+    truth: dict | None = None,
+) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     SimpleDocTemplate(
         str(out_path),
@@ -208,6 +249,26 @@ def _save(out_path: Path, story: list, inst: Institution | None = None) -> None:
         title=out_path.stem,
         author="FamDiscovery Synthetic Generator",
     ).build(story)
+
+    if truth is not None:
+        _embed_truth(out_path, truth)
+
+
+def _embed_truth(out_path: Path, truth: dict) -> None:
+    """Re-open the built PDF and stash the ground-truth JSON in its metadata.
+
+    Also stamps in the real page_count so the embedded record matches the file.
+    """
+    reader = PdfReader(str(out_path))
+    writer = PdfWriter()
+    writer.append(reader)
+    record = dict(truth)
+    record["page_count"] = len(reader.pages)
+    existing = {k: v for k, v in (reader.metadata or {}).items()}
+    existing[TRUTH_METADATA_KEY] = json.dumps(record, default=str)
+    writer.add_metadata(existing)
+    with open(out_path, "wb") as fh:
+        writer.write(fh)
 
 
 def _account_number() -> str:
@@ -341,7 +402,14 @@ def gen_bank_statement(
         f"{inst.tagline}. This statement is for informational purposes only.",
         s["small"],
     ))
-    _save(out_path, story, inst)
+    _save(out_path, story, inst, truth=_truth(
+        document_category="bank_account",
+        institution=inst.name,
+        account_number_last4=_last4(account),
+        account_holder=holder,
+        statement_period_start=f"{period_start:%Y-%m}",
+        statement_period_end=f"{period_end:%Y-%m}",
+    ))
 
 
 def gen_credit_card_statement(
@@ -428,7 +496,14 @@ def gen_credit_card_statement(
         ("ALIGN", (3, 0), (3, -1), "RIGHT"),
     ]))
     story.append(t)
-    _save(out_path, story, inst)
+    _save(out_path, story, inst, truth=_truth(
+        document_category="credit_card",
+        institution=inst.name,
+        account_number_last4=_last4(account),
+        account_holder=holder,
+        statement_period_start=f"{period_start:%Y-%m}",
+        statement_period_end=f"{period_end:%Y-%m}",
+    ))
 
 
 def gen_brokerage_statement(
@@ -501,7 +576,14 @@ def gen_brokerage_statement(
         ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#F2F2F2")),
     ]))
     story.append(t)
-    _save(out_path, story, inst)
+    _save(out_path, story, inst, truth=_truth(
+        document_category="investment_brokerage",
+        institution=inst.name,
+        account_number_last4=_last4(account),
+        account_holder=holder,
+        statement_period_start=f"{period_start:%Y-%m}",
+        statement_period_end=f"{period_end:%Y-%m}",
+    ))
 
 
 def gen_retirement_statement(
@@ -562,7 +644,19 @@ def gen_retirement_statement(
         "Target-Date Fund 15%. Vesting schedule applies to employer contributions.",
         s["small"],
     ))
-    _save(out_path, story, inst)
+    _retirement_category = {
+        "401k": "retirement_401k",
+        "IRA": "retirement_ira",
+        "Pension": "retirement_pension",
+    }[plan_type]
+    _save(out_path, story, inst, truth=_truth(
+        document_category=_retirement_category,
+        institution=inst.name,
+        account_number_last4=_last4(account),
+        account_holder=holder,
+        statement_period_start=f"{period_start:%Y-%m}",
+        statement_period_end=f"{period_end:%Y-%m}",
+    ))
 
 
 def gen_pay_stub(
@@ -662,7 +756,17 @@ def gen_pay_stub(
         ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#F2F2F2")),
     ]))
     story.append(dt)
-    _save(out_path, story, employer)
+    _save(out_path, story, employer, truth=_truth(
+        document_category="pay_stub",
+        institution=employer.name,
+        account_number_last4=_last4(deposit_account),
+        account_holder=employee,
+        statement_period_start=period_start.isoformat(),
+        statement_period_end=period_end.isoformat(),
+        check_number=check_number,
+        pay_type=pay_type,
+        gross_amount=f"{gross:.2f}",
+    ))
 
 
 def gen_w2(
@@ -720,7 +824,12 @@ def gen_w2(
         ("ROWBACKGROUNDS", (0, 0), (-1, -1), [colors.white, colors.HexColor("#F8F8F8")]),
     ]))
     story.append(t)
-    _save(out_path, story, employer)
+    _save(out_path, story, employer, truth=_truth(
+        document_category="w2",
+        institution=employer.name,
+        account_holder=employee,
+        tax_year=int(tax_year),
+    ))
 
 
 def gen_1099(
@@ -770,7 +879,12 @@ def gen_1099(
         ("ALIGN", (1, 0), (1, -1), "RIGHT"),
     ]))
     story.append(t)
-    _save(out_path, story, payer)
+    _save(out_path, story, payer, truth=_truth(
+        document_category={"INT": "1099_int", "DIV": "1099_div", "NEC": "1099_nec"}[form_type],
+        institution=payer.name,
+        account_holder=recipient,
+        tax_year=int(tax_year),
+    ))
 
 
 def gen_mortgage_statement(
@@ -820,7 +934,14 @@ def gen_mortgage_statement(
         ("ALIGN", (1, 0), (1, -1), "RIGHT"),
     ]))
     story.append(t)
-    _save(out_path, story, lender)
+    _save(out_path, story, lender, truth=_truth(
+        document_category="mortgage_statement",
+        institution=lender.name,
+        account_number_last4=_last4(loan_number),
+        account_holder=holder,
+        statement_period_start=f"{period_start:%Y-%m}",
+        statement_period_end=f"{period_end:%Y-%m}",
+    ))
 
 
 def gen_tax_return_federal(
@@ -927,7 +1048,13 @@ def gen_tax_return_federal(
         ]))
         story.append(d_t)
 
-    _save(out_path, story)
+    _save(out_path, story, truth=_truth(
+        document_category="tax_return_federal",
+        institution="Internal Revenue Service",
+        account_holder=holder,
+        tax_year=int(tax_year),
+        schedules_present=list(schedules),
+    ))
 
 
 # ---------------------------------------------------------------------------

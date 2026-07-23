@@ -248,7 +248,7 @@ def _category_section(category: str, docs: list[dict], gaps_in_section: list[Gap
         Paragraph("<b>Document</b>", s["cell_bold"]),
         Paragraph("<b>Institution</b>", s["cell_bold"]),
         Paragraph("<b>Account Holder</b>", s["cell_bold"]),
-        Paragraph("<b>Account</b>", s["cell_bold"]),
+        Paragraph("<b>Acct</b>", s["cell_bold"]),
         Paragraph("<b>Period</b>", s["cell_bold"]),
         Paragraph("<b>Pages</b>", s["cell_bold"]),
     ]
@@ -284,7 +284,7 @@ def _category_section(category: str, docs: list[dict], gaps_in_section: list[Gap
 
     # Total width must fit a letter portrait page (~7.3" usable inside 0.6" margins).
     t = Table(data, colWidths=[
-        1.0 * inch, 1.2 * inch, 1.3 * inch, 1.3 * inch, 0.5 * inch, 1.3 * inch, 0.4 * inch
+        0.9 * inch, 1.2 * inch, 1.3 * inch, 1.05 * inch, 0.65 * inch, 1.25 * inch, 0.6 * inch
     ], repeatRows=1)
     # Zebra striping: alternate white / very-light-grey rows so the eye tracks across columns.
     zebra = colors.HexColor("#F7F9FC")
@@ -299,8 +299,8 @@ def _category_section(category: str, docs: list[dict], gaps_in_section: list[Gap
         ("BOX", (0, 0), (-1, -1), 0.5, BORDER),
         ("LINEBELOW", (0, 0), (-1, 0), 1, NAVY),
         ("INNERGRID", (0, 0), (-1, -1), 0.25, BORDER),
-        ("LEFTPADDING", (0, 0), (-1, -1), 6),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
         ("TOPPADDING", (0, 0), (-1, -1), 7),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
         *zebra_cmds,

@@ -124,6 +124,8 @@ def _short_institution(name: str | None) -> str:
         ("CITIBANK",        "Citi"),
         ("BAY FEDERAL",     "BayFCU"),
         ("HOOVER KREPELKA", "HooverKrep"),
+        ("INTERNAL REVENUE SERVICE", "IRS"),
+        ("DEPARTMENT OF THE TREASURY", "IRS"),
         ("FIDELITY",        "Fidelity"),
         ("VANGUARD",        "Vanguard"),
         ("CHARLES SCHWAB",  "Schwab"),
