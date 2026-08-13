@@ -1,0 +1,27 @@
+{
+  "_comment": "Copy this to matter.json and edit it. matter.json is gitignored so your real case details never get committed. Dates are YYYY-MM-DD. opposing_counsel_abbr is your Bates prefix (e.g. 'OC' produces OC00001).",
+
+  "matter": {
+    "case_number": "FL-2026-000000",
+    "county": "Santa Clara",
+    "attorney_name": "Your Supervising Attorney, Esq.",
+    "firm_name": "Your Firm LLP",
+    "opposing_counsel_name": "Opposing Counsel, Esq.",
+    "opposing_counsel_firm": "Opposing Firm LLP",
+    "opposing_counsel_abbr": "OC",
+    "date_of_marriage": null,
+    "date_of_separation": null
+  },
+
+  "production": {
+    "producing_party": "Respondent",
+    "date_received": "2026-01-15",
+    "date_processed": "2026-01-15",
+    "date_delivered": "2026-01-15",
+    "delivery_method": "Secure download link",
+    "discovery_period_start": "2021-01-01",
+    "discovery_period_end": "2026-01-01"
+  },
+
+  "bates_start": 1
+}

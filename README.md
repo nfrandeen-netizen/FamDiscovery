@@ -123,14 +123,38 @@ run_pipeline(...)                                               # live: Claude H
 
 ## Running against real documents
 
+Use `scripts/run_inventory.py` to point the live pipeline at an actual
+production — a folder of PDFs or a ZIP. Set up once:
+
 ```bash
-cp .env.example .env          # then paste your Anthropic API key into .env
-# drop real (or your own personal) PDFs into samples/ — never real client data
-python -m backend.pipeline    # runs the live pipeline on samples/
+cp .env.example .env          # paste your Anthropic API key into .env
+cp matter.example.json matter.json   # then edit matter.json for the case (gitignored)
 ```
+
+Then inspect the production without spending anything, and run it for real:
+
+```bash
+# 1. Dry run — validates the matter file, lists the documents, no AI calls, no cost
+python -m scripts.run_inventory --input "path/to/production_or.zip" --matter matter.json --dry-run
+
+# 2. Classify for real (calls Claude), and delete the working copies afterward
+python -m scripts.run_inventory --input "path/to/production_or.zip" --matter matter.json --purge
+```
+
+- `--input` takes a **folder or a `.zip`** (extracted for you; subfolders searched).
+- Your **original files are never modified** — the tool works on staged copies.
+- After the run it prints every document flagged for **manual review** so you
+  know exactly what to check.
+- `--purge` enables zero-retention: the staged copies are deleted once the
+  deliverable is written.
 
 Requirements: Python 3.11+, an Anthropic API key from
 [console.anthropic.com](https://console.anthropic.com/settings/keys).
+
+> Use your own documents or a test set while shaking out bugs. Before a real
+> client matter, confirm with your supervising attorney that documents may be
+> sent to the Anthropic API, and **verify every classification, Bates range, and
+> gap** — the tool is an assistant, not the final word.
 
 ## Tests
 

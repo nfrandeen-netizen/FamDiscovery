@@ -1,4 +1,5 @@
 .env
+matter.json
 .venv/
 venv/
 __pycache__/
