@@ -1,0 +1,10 @@
+{"name":"ns1:timeSeriesResponseType","value":{"timeSeries":[
+ {"sourceInfo":{"siteName":"EEL R A SCOTIA CA","siteCode":[{"value":"11477000"}]},
+  "variable":{"variableCode":[{"value":"00060"}],"unit":{"unitCode":"ft3/s"}},
+  "values":[{"value":[
+    {"value":"1180","qualifiers":["P"],"dateTime":"2026-08-30T13:30:00.000-07:00"},
+    {"value":"1230","qualifiers":["P"],"dateTime":"2026-08-30T14:00:00.000-07:00"}]}]},
+ {"sourceInfo":{"siteName":"EEL R A SCOTIA CA","siteCode":[{"value":"11477000"}]},
+  "variable":{"variableCode":[{"value":"63680"}],"unit":{"unitCode":"FNU"}},
+  "values":[{"value":[{"value":"-999999","qualifiers":["P","Ice"],"dateTime":"2026-08-30T14:00:00.000-07:00"}]}]}
+]}}

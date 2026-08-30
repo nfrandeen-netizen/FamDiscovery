@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Crab snaring conditions for the Northern California coast: surf, tide, wind, water temperature and safety.">
+<title>Crabcast — NorCal crab snaring conditions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#129408;</text></svg>">
+</head>
+<body>
+
+<div id="demo-banner" class="banner banner-demo" hidden>
+  <strong>Demo mode.</strong> Everything below is synthetic data, not a real forecast.
+  Unset <code>CRABCAST_DEMO</code> to fetch live NOAA observations.
+</div>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🦀</span>
+      <div>
+        <h1>Crabcast</h1>
+        <p class="tagline">Crab snaring conditions — Northern California coast</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" data-view="spot" role="tab">One spot</button>
+      <button class="tab" data-view="board" role="tab">Where should I go?</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= single spot view ================= -->
+  <section id="view-spot">
+
+    <div class="picker">
+      <label for="spot-select">Spot</label>
+      <select id="spot-select" aria-label="Choose a spot"></select>
+    </div>
+
+    <div id="spot-loading" class="loading">Reading the ocean…</div>
+    <div id="spot-error" class="banner banner-error" hidden></div>
+
+    <div id="spot-content" hidden>
+
+      <div id="safety-banner" class="safety-banner">
+        <div class="safety-head">
+          <span class="safety-dot" aria-hidden="true"></span>
+          <span id="safety-label">—</span>
+        </div>
+        <p id="safety-advice" class="safety-advice"></p>
+        <ul id="safety-reasons" class="safety-reasons"></ul>
+      </div>
+
+      <div class="verdict-card">
+        <div class="dial-wrap">
+          <svg id="dial" viewBox="0 0 120 120" class="dial" role="img" aria-labelledby="dial-title">
+            <title id="dial-title">Overall conditions score</title>
+            <circle cx="60" cy="60" r="52" class="dial-track"></circle>
+            <circle cx="60" cy="60" r="52" id="dial-arc" class="dial-arc"></circle>
+            <text x="60" y="58" id="dial-score" class="dial-score">–</text>
+            <text x="60" y="76" class="dial-unit">/ 100</text>
+          </svg>
+        </div>
+        <div class="verdict-body">
+          <h2 id="verdict-label">—</h2>
+          <p id="verdict-advice" class="verdict-advice"></p>
+          <p id="verdict-meta" class="meta"></p>
+        </div>
+      </div>
+
+      <section class="card">
+        <h3>Right now</h3>
+        <div id="now-grid" class="stat-grid"></div>
+        <p id="now-provenance" class="meta"></p>
+      </section>
+
+      <section class="card">
+        <h3>Why that score</h3>
+        <p class="card-sub">Each factor scores 0–100. The bar width is its weight in the total.</p>
+        <div id="factors"></div>
+      </section>
+
+      <section class="card">
+        <h3>Tide</h3>
+        <p class="card-sub" id="tide-station-note"></p>
+        <div class="chart-scroll"><div id="tide-chart"></div></div>
+        <div id="tide-events" class="tide-events"></div>
+      </section>
+
+      <section class="card">
+        <h3>Next few days</h3>
+        <p class="card-sub">Hourly score. Taller and greener is better; hatched hours are rated dangerous.</p>
+        <div class="chart-scroll"><div id="hourly-chart"></div></div>
+        <div class="legend" id="hourly-legend"></div>
+      </section>
+
+      <section class="card">
+        <h3>Best windows</h3>
+        <p class="card-sub">Session-sized blocks, ranked by their peak hour.</p>
+        <div id="windows"></div>
+      </section>
+
+      <section class="card">
+        <h3>This spot</h3>
+        <p id="spot-notes"></p>
+        <p id="spot-access" class="meta"></p>
+        <ul id="spot-warnings" class="warn-list"></ul>
+      </section>
+
+      <section class="card">
+        <h3>Season &amp; rules</h3>
+        <div id="regulations"></div>
+      </section>
+
+      <section class="card sources-card">
+        <h3>Where this came from</h3>
+        <ul id="sources" class="sources"></ul>
+      </section>
+
+    </div>
+  </section>
+
+  <!-- ================= leaderboard view ================= -->
+  <section id="view-board" hidden>
+    <div id="board-loading" class="loading">Scoring the whole coast…</div>
+    <div id="board-error" class="banner banner-error" hidden></div>
+    <p class="card-sub board-intro" id="board-intro" hidden>
+      Every spot scored for right now, best first. Spots rated dangerous are
+      pushed to the bottom regardless of how they would otherwise fish.
+    </p>
+    <div id="board"></div>
+  </section>
+
+</main>
+
+<footer class="wrap site-footer">
+  <p>
+    <strong>Read this.</strong> Crabcast is a planning aid built on public data.
+    It is not a safety system, a forecast of record, or legal advice. Sneaker
+    waves kill people on this coast every year, including on days that look
+    calm from the parking lot. Always check the
+    <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">National Weather Service</a>
+    forecast and current
+    <a href="https://wildlife.ca.gov/Fishing/Ocean/Regulations/Crab" target="_blank" rel="noopener">CDFW crab regulations</a>
+    before you go, watch the water for twenty minutes before you commit to a
+    spot, and never turn your back on the ocean.
+  </p>
+  <p class="meta">
+    Data: NOAA CO-OPS tide predictions · NDBC buoy observations · Open-Meteo
+    marine &amp; weather models · USGS streamflow. Sun and moon computed locally.
+  </p>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
