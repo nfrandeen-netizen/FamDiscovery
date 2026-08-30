@@ -25,6 +25,17 @@ const SAFETY_COLORS = {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+/* Remembering the last spot is a convenience. Some embedded and private
+   browsing contexts throw on any access to storage, so neither reading nor
+   writing it is allowed to take the page down. */
+function rememberSpot(id) {
+  try { localStorage.setItem(STORAGE_KEY, id); } catch (err) { /* not fatal */ }
+}
+
+function rememberedSpot() {
+  try { return localStorage.getItem(STORAGE_KEY) || ''; } catch (err) { return ''; }
+}
+
 let spotsById = new Map();
 let currentRequest = 0;
 
@@ -101,7 +112,7 @@ async function boot() {
 
   const select = $('#spot-select');
   select.addEventListener('change', () => {
-    localStorage.setItem(STORAGE_KEY, select.value);
+    rememberSpot(select.value);
     location.hash = select.value;
     loadSpot(select.value);
   });
@@ -114,8 +125,7 @@ async function boot() {
     }
   });
 
-  const initial =
-    (location.hash.replace(/^#/, '') || localStorage.getItem(STORAGE_KEY) || '');
+  const initial = location.hash.replace(/^#/, '') || rememberedSpot();
   const chosen = spotsById.has(initial) ? initial : select.value;
   select.value = chosen;
   loadSpot(chosen);
@@ -792,7 +802,7 @@ function renderBoard(results) {
     row.addEventListener('click', () => {
       const select = $('#spot-select');
       select.value = entry.spot.id;
-      localStorage.setItem(STORAGE_KEY, entry.spot.id);
+      rememberSpot(entry.spot.id);
       location.hash = entry.spot.id;
       document.querySelector('.tab[data-view="spot"]').click();
       loadSpot(entry.spot.id);

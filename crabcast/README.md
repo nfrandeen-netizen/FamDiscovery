@@ -23,6 +23,19 @@ Oregon border and Pigeon Point, and answers two questions separately:
 
 ---
 
+## See it running
+
+A frozen demo, built from the offline dataset and served as one self-contained
+HTML file with no backend behind it:
+
+```bash
+python scripts/build_demo.py   # writes ../demo/crabcast-demo.html
+```
+
+The build embeds the synthetic dataset and swaps `fetch` for a shim answering
+the same routes, so the page runs the real `app.js` and the real stylesheet
+unmodified. The demo is the app, not a mock-up of it, and cannot drift from it.
+
 ## Quick start
 
 ```bash

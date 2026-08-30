@@ -84,7 +84,12 @@ async def _gather_sources(spot, days: int) -> SpotData:
         if spot.river_gauge:
             data.river = demo_source.demo_river_reading(spot.river_gauge)
         data.statuses = [
-            SourceStatus("demo", True, "Synthetic offline data — not a real forecast.", 0)
+            SourceStatus(
+                "Synthetic demo data — no live source was contacted",
+                True,
+                "Offline mode: NOAA, NDBC, USGS and Open-Meteo were not called.",
+                0,
+            )
         ]
         return data
 
