@@ -8,6 +8,7 @@ import pytest
 
 from app.spots import (
     BUOYS,
+    SHORE_TARGET_LABELS,
     SHORE_TYPE_LABELS,
     SPOTS,
     TIDE_STATIONS,
@@ -21,11 +22,13 @@ def test_spot_ids_are_unique():
     assert len(ids) == len(set(ids))
 
 
-def test_every_spot_is_on_the_northern_california_coast():
+def test_every_spot_is_on_the_california_coast_this_app_covers():
     for spot in SPOTS:
-        # Pigeon Point to the Oregon border, and west of the Central Valley.
-        assert 37.0 < spot.lat < 42.1, spot.id
-        assert -125.0 < spot.lon < -122.0, spot.id
+        # Monterey to the Oregon border, and west of the Central Valley.
+        # The eastern bound is loose because the bottom of Monterey Bay sits
+        # further east than any of the open-coast spots.
+        assert 36.4 < spot.lat < 42.1, spot.id
+        assert -125.0 < spot.lon < -121.7, spot.id
 
 
 def test_every_spot_references_a_known_buoy_and_tide_station():
@@ -86,3 +89,38 @@ def test_get_spot_returns_none_for_an_unknown_id():
 def test_to_dict_includes_a_human_readable_shore_type():
     payload = get_spot("salt-point").to_dict()
     assert payload["shore_type_label"] == "Rocky point / bluff"
+
+
+def test_the_whole_range_from_del_norte_to_monterey_is_covered():
+    counties = {s.county for s in SPOTS}
+    for county in (
+        "Del Norte", "Humboldt", "Mendocino", "Sonoma", "Marin",
+        "San Francisco", "San Mateo", "Santa Cruz", "Monterey",
+    ):
+        assert county in counties, county
+
+
+def test_shore_target_follows_the_biogeographic_gradient():
+    """Dungeness thin out south of Point Reyes and are uncommon from the beach
+    around Monterey Bay. Implying otherwise sets somebody up for a blank."""
+    assert get_spot("humboldt-north-jetty").shore_target == "dungeness"
+    assert get_spot("doran-beach-bodega").shore_target == "dungeness"
+    assert get_spot("pacifica-pier").shore_target == "mixed"
+    assert get_spot("santa-cruz-wharf").shore_target == "rock_crab"
+    assert get_spot("monterey-wharf").shore_target == "rock_crab"
+
+
+def test_every_shore_target_has_a_label():
+    for spot in SPOTS:
+        assert spot.shore_target in SHORE_TARGET_LABELS, spot.id
+        assert spot.to_dict()["shore_target_label"], spot.id
+
+
+def test_monterey_bay_spots_are_sheltered_from_northwest_swell():
+    """The peninsula wraps around the south end of the bay. A model that let a
+    big NW swell into Monterey Wharf at full height would be plainly wrong."""
+    from app.scoring import effective_wave_height_ft
+
+    for spot_id in ("monterey-wharf", "santa-cruz-wharf", "capitola-wharf"):
+        spot = get_spot(spot_id)
+        assert effective_wave_height_ft(spot, 12.0, 315) < 6.0, spot_id

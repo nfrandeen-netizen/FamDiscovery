@@ -23,7 +23,7 @@ from __future__ import annotations
 from dataclasses import dataclass, asdict
 from datetime import date, datetime, timedelta
 
-from .spots import Spot
+from .spots import SHORE_TARGET_LABELS, Spot
 
 # --- official contacts -------------------------------------------------------
 
@@ -209,15 +209,25 @@ def regulations_for_spot(spot: Spot, for_date: date | None = None) -> dict:
     for_date = for_date or datetime.now().date()
     zone = zone_for_latitude(spot.lat)
 
+    # Lead with whatever you are actually going to catch here. Around Monterey
+    # Bay that is rock crab, and putting the Dungeness rules first would imply
+    # a fishery that barely exists from the beach that far south.
+    species = sorted(
+        SPECIES,
+        key=lambda s: 0 if s.key == spot.shore_target else 1,
+    )
+
     return {
         "as_of": for_date.isoformat(),
         "zone": {"number": zone.number, "name": zone.name, "bounds": zone.bounds},
         "county": spot.county,
+        "shore_target": spot.shore_target,
+        "shore_target_label": SHORE_TARGET_LABELS[spot.shore_target],
         "season": {
             "dungeness": dungeness_status(for_date).to_dict(),
             "rock_crab": rock_crab_status(for_date).to_dict(),
         },
-        "species": [asdict(s) for s in SPECIES],
+        "species": [asdict(s) for s in species],
         "licence": (
             "A California sport fishing licence with an ocean enhancement validation "
             "is required to take crab from shore if you are 16 or older. No licence "

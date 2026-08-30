@@ -9,8 +9,8 @@ different agencies in four different formats and three different unit systems.
 Whether you should be standing on the rocks at Salt Point at all depends on
 swell period, which is the number nobody checks.
 
-Crabcast pulls all of it together for 21 shore-accessible spots between the
-Oregon border and Pigeon Point, and answers two questions separately:
+Crabcast pulls all of it together for 33 shore-accessible spots between the
+Oregon border and Monterey, and answers two questions separately:
 
 * **Is it safe?** A risk assessment driven by surf height, swell period and the
   ground you are standing on. This is a hard cap on everything else.
@@ -18,7 +18,7 @@ Oregon border and Pigeon Point, and answers two questions separately:
   shows its own sub-score and explains itself in a sentence.
 
 <p align="center">
-  <em>21 spots · 5 public data sources · no API keys · no build step</em>
+  <em>33 spots · 5 public data sources · no API keys · no build step</em>
 </p>
 
 ---
@@ -51,7 +51,7 @@ CRABCAST_DEMO=1 uvicorn app.main:app --reload
 
 Then open <http://127.0.0.1:8000>.
 
-Run the tests with `pytest` from the `crabcast/` directory. The suite is 121
+Run the tests with `pytest` from the `crabcast/` directory. The suite is 132
 tests and needs no network: upstream formats are pinned with fixtures in the
 real wire format, and the end-to-end tests run against the offline sources.
 
@@ -94,6 +94,29 @@ spot carries the metadata that translates it:
   wind from onshore.
 * **River thresholds.** Per-spot blowout discharge, because the Eel and the
   Noyo are an order of magnitude apart.
+* **What you will actually catch.** Dungeness thin out markedly south of Point
+  Reyes. They are still taken off Pacifica, but around Monterey Bay a
+  shore-caught crab is almost always a red rock crab, so the rules card leads
+  with rock crab there rather than implying a beach fishery that barely exists.
+
+Monterey Bay is the clearest demonstration of why this matters. A 14 ft
+northwest groundswell arrives at full height on the open coast at Half Moon Bay
+and Marina, but the peninsula wraps around the south end of the bay: the same
+swell reaches Moss Landing at 8.4 ft, Santa Cruz Wharf at 4.2 ft, and Monterey
+Wharf — which faces *north* — at 1.7 ft. Monterey Wharf is the spot to drive to
+when the entire coast is closed out.
+
+### Coverage
+
+| Region | Counties | Buoy | Tide reference |
+| --- | --- | --- | --- |
+| North Coast | Del Norte, Humboldt | 46027, 46022 | Crescent City, North Spit |
+| Mendocino & Sonoma | Mendocino, Sonoma | 46014, 46013 | Arena Cove, Point Reyes |
+| Bay Area coast | Marin, San Francisco, San Mateo | 46026, 46012 | San Francisco |
+| Monterey Bay | Santa Cruz, Monterey | 46092, 46042 | Monterey |
+
+Spots between harmonic stations borrow the nearest one and are flagged in the
+UI, since the shape of the curve is right but the timing drifts.
 
 ## The safety model
 
@@ -200,14 +223,14 @@ crabcast/
 │   ├── main.py           FastAPI routes
 │   ├── conditions.py     Aggregator: sources → snapshots → verdict
 │   ├── scoring.py        Safety model and the nine factors
-│   ├── spots.py          The 21 spots and their metadata
+│   ├── spots.py          The 33 spots and their metadata
 │   ├── regulations.py    Season, zones, limits
 │   ├── astronomy.py      Sun and moon, computed locally
 │   ├── cache.py          TTL cache with stale-on-error
 │   ├── http.py           Shared client with backoff
 │   └── sources/          One module per upstream + the offline generator
 ├── web/                  index.html, styles.css, app.js — no build step
-└── tests/                121 tests, no network required
+└── tests/                132 tests, no network required
 ```
 
 The front end is deliberately three static files and no framework: this is a

@@ -668,6 +668,11 @@ function renderRegulations(regs) {
     `${regs.county} County · ${regs.zone.name} (${regs.zone.bounds})`);
   host.appendChild(zone);
 
+  // What you are actually going to catch here, before the rules for it.
+  if (regs.shore_target_label) {
+    host.appendChild(el('p', 'reg-target', regs.shore_target_label));
+  }
+
   for (const species of regs.species) {
     const status = regs.season[species.key];
     const block = el('div', 'reg-block');

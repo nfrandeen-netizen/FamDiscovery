@@ -37,6 +37,21 @@ SHORE_TYPE_LABELS = {
 }
 
 
+# What is realistically on the end of your line, by latitude. See
+# Spot.shore_target for why this is a gradient rather than a per-spot flag.
+DUNGENESS_TARGET = "dungeness"
+MIXED_TARGET = "mixed"
+ROCK_CRAB_TARGET = "rock_crab"
+
+SHORE_TARGET_LABELS = {
+    DUNGENESS_TARGET: "Dungeness primarily, with rock crab mixed in",
+    MIXED_TARGET: "Dungeness and rock crab both realistic",
+    ROCK_CRAB_TARGET: (
+        "Rock crab primarily — Dungeness are uncommon from shore this far south"
+    ),
+}
+
+
 @dataclass(frozen=True)
 class Spot:
     """A place you can stand and throw a snare."""
@@ -79,9 +94,26 @@ class Spot:
     # Hazards and restrictions worth reading before you drive three hours.
     warnings: tuple[str, ...] = ()
 
+    @property
+    def shore_target(self) -> str:
+        """What you are realistically going to catch from this beach.
+
+        Dungeness thin out markedly south of Point Reyes. They are still taken
+        off Pacifica and Ocean Beach, but around Monterey Bay a shore-caught
+        crab is almost always a red rock crab, and an app that implies
+        otherwise is setting you up for a long blank evening.
+        """
+        if self.lat >= 38.0:
+            return DUNGENESS_TARGET
+        if self.lat >= 37.2:
+            return MIXED_TARGET
+        return ROCK_CRAB_TARGET
+
     def to_dict(self) -> dict:
         d = asdict(self)
         d["shore_type_label"] = SHORE_TYPE_LABELS.get(self.shore_type, self.shore_type)
+        d["shore_target"] = self.shore_target
+        d["shore_target_label"] = SHORE_TARGET_LABELS[self.shore_target]
         return d
 
 
@@ -93,6 +125,9 @@ BUOYS = {
     "46014": "Point Arena",
     "46013": "Bodega Bay",
     "46026": "San Francisco",
+    "46012": "Half Moon Bay",
+    "46092": "Monterey Bay (MBARI M1)",
+    "46042": "Monterey (27 NM west)",
 }
 
 # --- NOAA CO-OPS tide stations ----------------------------------------------
@@ -105,6 +140,7 @@ TIDE_STATIONS = {
     "9416841": "Arena Cove",
     "9415020": "Point Reyes",
     "9414290": "San Francisco",
+    "9413450": "Monterey",
 }
 
 
@@ -554,6 +590,281 @@ SPOTS: tuple[Spot, ...] = (
         warnings=(
             "Public pier: no licence needed, but all size and bag limits and "
             "any crab closure still apply. The pier closes in large swell.",
+        ),
+    ),
+    Spot(
+        id="pillar-point-harbor",
+        name="Pillar Point Harbor, Half Moon Bay",
+        county="San Mateo",
+        lat=37.5025,
+        lon=-122.4820,
+        shore_type=HARBOR,
+        buoy_id="46012",
+        tide_station="9414290",
+        tide_station_is_reference=True,
+        shore_facing_deg=180,
+        shelter=((240, 360, 0.15), (0, 40, 0.15)),
+        access="Paved parking around the harbor, restrooms, open late.",
+        notes=(
+            "The breakwater makes this the most reliable all-weather spot on "
+            "the San Mateo coast. Rock crab along the inside of the wall, and "
+            "the occasional Dungeness on the sand inside the harbour mouth."
+        ),
+        warnings=(
+            "Mavericks breaks just outside this harbour. The water inside can "
+            "be glassy while the reef a few hundred yards away is unsurvivable "
+            "— do not judge the outer coast from the harbour.",
+        ),
+    ),
+    Spot(
+        id="half-moon-bay-state-beach",
+        name="Half Moon Bay State Beach (Francis)",
+        county="San Mateo",
+        lat=37.4640,
+        lon=-122.4420,
+        shore_type=SANDY_BEACH,
+        buoy_id="46012",
+        tide_station="9414290",
+        tide_station_is_reference=True,
+        shore_facing_deg=250,
+        access="State beach lots at Francis, Venice and Dunes; day-use fee.",
+        notes=(
+            "Long, straight sand with an easy trough and parking right behind "
+            "the dune. Fully exposed to west swell, so it wants a small day."
+        ),
+    ),
+    Spot(
+        id="pescadero-state-beach",
+        name="Pescadero State Beach",
+        county="San Mateo",
+        lat=37.2640,
+        lon=-122.4120,
+        shore_type=SANDY_BEACH,
+        buoy_id="46012",
+        tide_station="9414290",
+        tide_station_is_reference=True,
+        shore_facing_deg=250,
+        river_gauge="11162500",
+        river_name="Pescadero Creek",
+        river_blowout_cfs=1500,
+        access="Three signed pull-outs on Highway 1 with short trails to the sand.",
+        notes=(
+            "Sand pockets between rock reefs, which is good crab ground and "
+            "good tackle-eating ground in equal measure. The marsh behind it "
+            "drains onto the beach after rain."
+        ),
+        warnings=("Rip currents pull hard against the reefs at either end.",),
+    ),
+    Spot(
+        id="greyhound-rock",
+        name="Greyhound Rock / Waddell Creek",
+        county="Santa Cruz",
+        lat=37.0950,
+        lon=-122.2760,
+        shore_type=COBBLE_BEACH,
+        buoy_id="46042",
+        tide_station="9414290",
+        tide_station_is_reference=True,
+        shore_facing_deg=230,
+        access="County fishing-access lot on Highway 1, steep paved trail to the beach.",
+        notes=(
+            "Deep water close to the beach with reef either side. One of the "
+            "better rock crab stretches on this piece of coast, and quiet "
+            "midweek because of the walk back up."
+        ),
+        warnings=(
+            "This is the windiest corner of the county — it is a kiteboarding "
+            "destination for a reason. Check the afternoon wind before driving.",
+        ),
+    ),
+    Spot(
+        id="davenport-landing",
+        name="Davenport Landing",
+        county="Santa Cruz",
+        lat=37.0190,
+        lon=-122.2140,
+        shore_type=COBBLE_BEACH,
+        buoy_id="46042",
+        tide_station="9414290",
+        tide_station_is_reference=True,
+        shore_facing_deg=215,
+        shelter=((280, 360, 0.5),),
+        access="Small signed lot at Davenport Landing Road; short walk to the cove.",
+        notes=(
+            "A pocket cove with a point on its north side that takes the edge "
+            "off northwest swell, so it fishes on days the open beaches north "
+            "of here are unfishable."
+        ),
+    ),
+    Spot(
+        id="santa-cruz-wharf",
+        name="Santa Cruz Municipal Wharf",
+        county="Santa Cruz",
+        lat=36.9580,
+        lon=-122.0170,
+        shore_type=PIER,
+        buoy_id="46092",
+        tide_station="9413450",
+        tide_station_is_reference=True,
+        shore_facing_deg=180,
+        shelter=((250, 360, 0.3), (0, 30, 0.3)),
+        river_gauge="11161000",
+        river_name="San Lorenzo River",
+        river_blowout_cfs=3000,
+        access="Drive out onto the wharf and park; restrooms and food, open late.",
+        notes=(
+            "You can park within a few feet of where you fish, which makes it "
+            "the easiest crab spot in this guide. Lighthouse Point shelters it "
+            "from west swell and it holds rock crab all year."
+        ),
+        warnings=(
+            "Public wharf: no licence needed, but every size and bag limit "
+            "still applies.",
+            "Sea lions haul out under the wharf and will take a hooked crab. "
+            "Do not feed them and give the haul-out a wide berth.",
+        ),
+    ),
+    Spot(
+        id="capitola-wharf",
+        name="Capitola Wharf",
+        county="Santa Cruz",
+        lat=36.9720,
+        lon=-121.9510,
+        shore_type=PIER,
+        buoy_id="46092",
+        tide_station="9413450",
+        tide_station_is_reference=True,
+        shore_facing_deg=180,
+        shelter=((250, 360, 0.3), (0, 30, 0.3)),
+        access="Village parking then a short walk; the wharf closes overnight.",
+        notes=(
+            "Small, sheltered and consistent for rock crab. Tucked far enough "
+            "into the bay that it stays fishable through most winter swells."
+        ),
+        warnings=(
+            "The wharf has been closed for storm damage and repairs in recent "
+            "years. Check it is open before you drive out.",
+        ),
+    ),
+    Spot(
+        id="seacliff-aptos",
+        name="Seacliff State Beach, Aptos",
+        county="Santa Cruz",
+        lat=36.9720,
+        lon=-121.9150,
+        shore_type=SANDY_BEACH,
+        buoy_id="46092",
+        tide_station="9413450",
+        tide_station_is_reference=True,
+        shore_facing_deg=190,
+        shelter=((260, 360, 0.4), (0, 30, 0.4)),
+        access="State beach lot right on the sand; day-use fee.",
+        notes=(
+            "Sheltered east-bay sand you can drive to, with a gentle gradient "
+            "and easy casting. A good place to learn the technique."
+        ),
+        warnings=(
+            "Winter storms have repeatedly torn up the parking and the old "
+            "pier here. Check the park is open.",
+        ),
+    ),
+    Spot(
+        id="sunset-state-beach",
+        name="Sunset & Manresa State Beach",
+        county="Santa Cruz",
+        lat=36.8880,
+        lon=-121.8330,
+        shore_type=SANDY_BEACH,
+        buoy_id="46092",
+        tide_station="9413450",
+        tide_station_is_reference=True,
+        shore_facing_deg=240,
+        river_gauge="11159000",
+        river_name="Pajaro River",
+        river_blowout_cfs=4000,
+        access="State beach lots off San Andreas Road; stairs over the dunes.",
+        notes=(
+            "Miles of open sand along the bottom of the bay with a well "
+            "defined trough. Emptier than anywhere else in the county, and "
+            "more exposed for it."
+        ),
+    ),
+    Spot(
+        id="moss-landing-jetty",
+        name="Moss Landing Jetty",
+        county="Monterey",
+        lat=36.8030,
+        lon=-121.7890,
+        shore_type=JETTY,
+        buoy_id="46092",
+        tide_station="9413450",
+        tide_station_is_reference=True,
+        shore_facing_deg=270,
+        shelter=((300, 360, 0.6),),
+        access="Parking at the harbour and the state beach either side of the mouth.",
+        notes=(
+            "Hard tidal exchange runs through the Elkhorn Slough mouth and "
+            "concentrates crab against the rock. The head of the Monterey "
+            "Canyon sits just offshore, so deep water is unusually close."
+        ),
+        warnings=(
+            "Sea otters work this channel constantly. They are federally "
+            "protected: give them room, and reel in rather than let a snare "
+            "sit if one moves through your water.",
+            "The current through the mouth runs hard enough to sweep gear and "
+            "people. Fish it near the slack, not mid-exchange.",
+        ),
+    ),
+    Spot(
+        id="marina-state-beach",
+        name="Marina State Beach",
+        county="Monterey",
+        lat=36.6900,
+        lon=-121.8100,
+        shore_type=SANDY_BEACH,
+        buoy_id="46042",
+        tide_station="9413450",
+        tide_station_is_reference=True,
+        shore_facing_deg=285,
+        river_gauge="11152500",
+        river_name="Salinas River",
+        river_blowout_cfs=5000,
+        access="State beach lot at the end of Reservation Road, boardwalk to the sand.",
+        notes=(
+            "Steep beach dropping straight into deep water, so you do not need "
+            "distance. That same steepness is what makes it dangerous."
+        ),
+        warnings=(
+            "One of the most hazardous beaches in the state: a steep face, "
+            "violent shorebreak and severe rips. People drown here. Stay well "
+            "up the sand and never wade.",
+        ),
+    ),
+    Spot(
+        id="monterey-wharf",
+        name="Monterey Municipal Wharf II",
+        county="Monterey",
+        lat=36.6050,
+        lon=-121.8880,
+        shore_type=PIER,
+        buoy_id="46042",
+        tide_station="9413450",
+        shore_facing_deg=30,
+        shelter=((230, 360, 0.12), (0, 60, 0.12)),
+        access="Drive onto the working wharf and park; open early and late.",
+        notes=(
+            "The most protected spot in this entire guide. The Monterey "
+            "Peninsula wraps around to the west and the wharf faces north into "
+            "the bay, so a big northwest swell barely registers here. It is "
+            "the place to go when the whole coast is closed out, and it sits "
+            "right next to its own tide station."
+        ),
+        warnings=(
+            "Public wharf: no licence needed, but all limits still apply.",
+            "Much of the Monterey Peninsula shoreline west of here sits inside "
+            "marine protected areas where take is restricted or prohibited. "
+            "Check current CDFW MPA boundaries before fishing anywhere along "
+            "Pacific Grove, Asilomar, Carmel Bay or Point Lobos.",
         ),
     ),
 )

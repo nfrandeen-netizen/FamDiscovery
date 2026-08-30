@@ -299,6 +299,21 @@ a { color: var(--accent); }
   color: #f3c0b4; font-size: 0.87rem; margin: 0.35rem 0;
 }
 
+/* A left rail means severity in this interface — the safety banner owns that
+   language. This is a plain block with the same uppercase mono eyebrow the
+   rest of the readouts use, so it reads as a label, not a warning. */
+.reg-target {
+  background: var(--bg-raised); border: 1px solid var(--border-soft);
+  border-radius: 8px; padding: 0.6rem 0.8rem; margin: 0 0 1rem;
+  font-size: 0.85rem; color: var(--text);
+}
+.reg-target::before {
+  content: "Realistic target";
+  display: block; font-family: var(--font-data); font-size: 0.62rem;
+  text-transform: uppercase; letter-spacing: 0.11em;
+  color: var(--text-faint); margin-bottom: 0.25rem;
+}
+
 .reg-block { margin-bottom: 0.95rem; }
 .reg-block:last-child { margin-bottom: 0; }
 .reg-title {

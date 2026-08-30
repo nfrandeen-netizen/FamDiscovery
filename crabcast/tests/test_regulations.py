@@ -64,6 +64,9 @@ def test_the_opener_itself_is_in_season():
         ("point-arena-pier", 2),       # Mendocino County
         ("doran-beach-bodega", 3),     # Sonoma, south of the county line
         ("pacifica-pier", 3),          # San Mateo, north of Pigeon Point
+        ("pescadero-state-beach", 3),  # 37.26 N, still north of Pigeon Point
+        ("santa-cruz-wharf", 4),       # south of Pigeon Point
+        ("monterey-wharf", 4),         # Monterey Bay
     ],
 )
 def test_spots_map_to_the_right_management_zone(spot_id, zone_number):
@@ -97,3 +100,23 @@ def test_regulations_include_both_species_and_the_snare_gear_note():
 def test_spot_warnings_are_carried_through_to_the_regulations_payload():
     regs = regulations_for_spot(get_spot("salt-point"), date(2026, 12, 1))
     assert any("protected area" in w.lower() for w in regs["spot_warnings"])
+
+
+def test_regulations_lead_with_the_species_you_will_actually_catch():
+    north = regulations_for_spot(get_spot("humboldt-north-jetty"), date(2026, 12, 1))
+    south = regulations_for_spot(get_spot("monterey-wharf"), date(2026, 12, 1))
+
+    assert north["species"][0]["key"] == "dungeness"
+    assert south["species"][0]["key"] == "rock_crab"
+    assert south["shore_target"] == "rock_crab"
+    assert "uncommon" in south["shore_target_label"]
+
+
+def test_out_of_season_dungeness_still_leaves_rock_crab_open_in_the_south():
+    """Late summer closes Dungeness statewide. In Monterey Bay that changes
+    very little, because rock crab was the realistic target anyway."""
+    regs = regulations_for_spot(get_spot("santa-cruz-wharf"), date(2026, 8, 30))
+
+    assert regs["season"]["dungeness"]["in_normal_season"] is False
+    assert regs["season"]["rock_crab"]["in_normal_season"] is True
+    assert regs["species"][0]["key"] == "rock_crab"
